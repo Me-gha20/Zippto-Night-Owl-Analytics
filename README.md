@@ -129,3 +129,21 @@ pip install -r requirements.txt
 ## 10. Conclusion
 
 This project demonstrates an end-to-end data analytics workflow, from raw data cleaning and exploratory analysis to financial evaluation, experiment analysis, dashboard development, and business recommendations.
+---
+
+
+---
+
+## Power BI Dashboard
+
+### 1. Zippto Night Owl – Main Dashboard
+![Main Dashboard](<Zippto Night Owl Dashboard.png.png>)
+
+### 2. Experiment Analysis
+![Experiment Analysis](<Free-delivery experiment results.png.png>)
+
+### 3. Key Performance Indicators
+![5 KPI Cards](<5 KPI cards.png.png>)
+
+### 4. Visual Analysis Charts
+![Visual Analysis Charts](<Visual analysis charts.png.png>)
