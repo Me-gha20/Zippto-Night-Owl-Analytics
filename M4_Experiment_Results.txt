@@ -1,0 +1,68 @@
+# ZIPTTO – M4 Experiment Analysis
+
+## 1. Randomisation
+- Control users: 20,902 (49.77%)
+- Free delivery users: 21,098 (50.23%)
+- Total assigned users: 42,000
+- All users assigned on 28 September 2026.
+
+## 2. Order Frequency
+- Control: 0.6501 night orders per assigned user.
+- Free delivery: 0.7467 night orders per assigned user.
+- Lift: +14.85%.
+- Welch p-value: 1.66e-10.
+- 95% CI for difference: 0.0665 to 0.1246 orders per user.
+
+## 3. Conversion
+- Control: 21.18%.
+- Free delivery: 21.53%.
+- Difference: +0.35 percentage points.
+- p-value: 0.3773.
+- 95% CI: -0.45 to +1.13 percentage points.
+- Conclusion: No statistically significant conversion improvement.
+
+## 4. Average Order Value
+Order-weighted AOV:
+- Control: ₹474.54.
+- Free delivery: ₹475.54.
+
+Customer-average AOV:
+- Control: ₹474.34.
+- Free delivery: ₹473.89.
+- Difference: -₹0.45.
+- p-value: 0.8845.
+- Conclusion: No statistically significant AOV difference.
+
+## 5. Contribution per Order
+Before shared store costs:
+- Control: ₹61.99.
+- Free delivery: ₹37.26.
+
+Customer-average comparison:
+- Control: ₹61.93.
+- Free delivery: ₹36.89.
+- Difference: -₹25.04.
+- p-value: 2.44e-282.
+- Conclusion: Free delivery significantly reduced contribution per order.
+
+## 6. Weekly Novelty Pattern
+Observed free-delivery order lift:
+- Week 1: 36.57%
+- Week 2: 27.19%
+- Week 3: 12.05%
+- Week 4: 14.42%
+- Week 5: 10.19%
+- Week 6: 12.51%
+- Week 7: 7.47%
+- Week 8: -0.03%
+
+The declining pattern suggests a possible novelty effect. It does not prove the cause.
+
+## 7. Business Interpretation
+Free delivery increased night order frequency, but did not significantly improve conversion or AOV. It also reduced contribution per order. The company should avoid universal free delivery and test targeted offers while monitoring profitability.
+
+## Statistical limitations
+- Financial p-values compare customer averages among customers with night orders, not all assigned users.
+- Contribution figures above exclude shared night store costs.
+- Weekly lift is descriptive and needs further validation.
+- Results should not be interpreted as proof of long-term customer habit formation.
