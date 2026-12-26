@@ -2,7 +2,7 @@
 import pandas as pd
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent / "Final_Submission"
+BASE_DIR = Path(__file__).resolve().parent
 RAW_DIR = BASE_DIR / "raw"
 
 print("ZIPTTO - NOVELTY EFFECT ANALYSIS")
@@ -105,6 +105,6 @@ comparison.to_csv(
 )
 
 print("\nAnalysis completed successfully!")
-print("Results saved inside Final_Submission:")
+print("Results saved in the project folder:")
 print("1. novelty_effect_results.csv")
 print("2. novelty_effect_comparison.csv")

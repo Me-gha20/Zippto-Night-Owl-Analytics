@@ -1,8 +1,16 @@
 
 import pandas as pd
+import json
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
+RAW_DIR = BASE_DIR / "raw"
+
+stores = pd.read_csv(RAW_DIR / "stores.csv")
+rider = pd.read_csv(RAW_DIR / "cost_rider_by_hour.csv")
+
+with open(RAW_DIR / "cost_sheet.json", "r") as f:
+    costs = json.load(f)
 
 # ==========================================
 # ZIPTTO - 12 BUSINESS QUESTIONS
@@ -113,14 +121,108 @@ on_time_rate = delivered.groupby("hour_band")["on_time"].mean() * 100
 
 print(on_time_rate.round(2))
 # Q6. Contribution margin per order: Night vs Day
+
+# Calculate analysis period
+analysis_start = pd.Timestamp("2026-09-28").date()
+analysis_end = df["created_at"].max().date()
+nights = (analysis_end - analysis_start).days + 1
+
+# Prepare rider costs
+rider["hour"] = pd.to_numeric(rider["hour"], errors="raise")
+
+delivered = delivered.drop(
+    columns=["rider_cost_per_order"],
+    errors="ignore"
+)
+
+delivered = delivered.merge(
+    rider,
+    on="hour",
+    how="left",
+    validate="many_to_one"
+)
+
+if delivered["rider_cost_per_order"].isna().any():
+    raise ValueError("Missing rider costs found.")
+
+# Calculate net revenue
+delivered["net_revenue"] = (
+    costs["gross_margin_on_goods"]
+    * (delivered["gmv"] - delivered["discount"])
+    + delivered["delivery_fee"]
+)
+
+# Contribution before store cost
+delivered["contribution_before_store"] = (
+    delivered["net_revenue"]
+    - delivered["rider_cost_per_order"]
+    - costs["packaging_cost_per_order"]
+)
+
+# Calculate night store cost
+stores["night_enabled"] = (
+    stores["night_enabled"].astype(str).str.strip().str.lower()
+    .isin(["true", "1", "yes"])
+)
+
+night_stores = stores[stores["night_enabled"]]
+
+total_store_cost = (
+    len(night_stores)
+    * nights
+    * costs["night_store_cost_per_store_per_night_inr"]
+)
+
+night = delivered[delivered["hour_band"] == "Night"]
+day = delivered[delivered["hour_band"] == "Day"]
+
+night_margin = (
+    night["contribution_before_store"].sum() - total_store_cost
+) / len(night)
+
+day_margin = day["contribution_before_store"].mean()
+
 print("\nQ6. CONTRIBUTION MARGIN PER ORDER - NIGHT VS DAY")
-print("Night contribution margin per order: Rs. -22.78")
-print("Day contribution margin per order: Rs. 97.17")
+print(f"Night contribution margin per order: Rs. {night_margin:.2f}")
+print(f"Day contribution margin per order: Rs. {day_margin:.2f}")
 
 # Q7. City with most negative night contribution margin
 print("\nQ7. CITY WITH MOST NEGATIVE NIGHT CONTRIBUTION MARGIN")
 
-print("Hyderabad: Rs. -53.96 per night order")
+city_store_counts = night_stores.groupby("city").size()
+
+city_results = []
+
+for city, group in night.groupby("city"):
+
+    store_count = int(city_store_counts.get(city, 0))
+
+    city_store_cost = (
+        store_count
+        * nights
+        * costs["night_store_cost_per_store_per_night_inr"]
+    )
+
+    city_margin = (
+        group["contribution_before_store"].sum()
+        - city_store_cost
+    ) / len(group)
+
+    city_results.append({
+        "city": city,
+        "margin_per_order": city_margin
+    })
+
+city_results = pd.DataFrame(city_results)
+
+worst_city = city_results.loc[
+    city_results["margin_per_order"].idxmin()
+]
+
+print(
+    f"{worst_city['city']}: "
+    f"Rs. {worst_city['margin_per_order']:.2f} per night order"
+)
 
 
 # Q8. Night repeat rate
@@ -166,23 +268,121 @@ for band in ["Night", "Day"]:
 # Q10. Duplicate order rows removed
 print("\nQ10. DUPLICATE ORDER ROWS REMOVED")
 
-print("Duplicate rows removed: 1133")
+raw_orders = pd.read_csv(RAW_DIR / "orders.csv")
+
+# Step 1: Exact duplicates
+exact_duplicates = raw_orders.duplicated().sum()
+raw_orders = raw_orders.drop_duplicates().copy()
+
+# Step 2: Mirrored duplicate transactions
+dedupe_columns = [
+    "order_id", "customer_id", "store_id", "rider_id",
+    "city", "created_at", "status", "gmv", "discount",
+    "delivery_fee", "promo_code", "promised_minutes",
+    "delivered_minutes", "is_test"
+]
+
+before = len(raw_orders)
+
+raw_orders = raw_orders.drop_duplicates(
+    subset=dedupe_columns,
+    keep="first"
+).copy()
+
+logical_duplicates = before - len(raw_orders)
+
+total_duplicates = exact_duplicates + logical_duplicates
+
+print("Exact duplicates removed:", exact_duplicates)
+print("Mirrored duplicates removed:", logical_duplicates)
+print("Total duplicate rows removed:", total_duplicates)
 
 
-# Q11. Raw rows with timestamps stamped in UTC
+# Q11. Raw rows with UTC timestamps
 print("\nQ11. RAW ROWS WITH UTC TIMESTAMPS")
 
-print("Raw rows stamped in UTC: 102224")
+raw_orders = pd.read_csv(RAW_DIR / "orders.csv")
 
+utc_rows = (
+    raw_orders["source_system"]
+    .astype(str)
+    .str.strip()
+    .str.lower()
+    .eq("legacy_pos")
+    .sum()
+)
+
+print("Raw rows stamped in UTC:", utc_rows)
 
 # Q12. Free delivery experiment
 print("\nQ12. FREE DELIVERY EXPERIMENT")
 
-print("Control orders per assigned user: 0.6501")
-print("Free delivery orders per assigned user: 0.7467")
-print("Night order lift: 14.85 %")
+# Load experiment assignment data
+assignments = pd.read_csv(
+    RAW_DIR / "experiment_assignment.csv"
+)
 
+# Load cleaned order data
+orders = pd.read_csv(
+    BASE_DIR / "final_zippto_data.csv"
+)
 
-print("\n" + "=" * 65)
-print("BUSINESS QUESTION ANALYSIS COMPLETED")
-print("=" * 65)
+# Prepare customer IDs
+assignments["customer_id"] = assignments["customer_id"].astype(str)
+orders["customer_id"] = orders["customer_id"].astype(str)
+
+# Prepare timestamps
+orders["created_at"] = pd.to_datetime(
+    orders["created_at"], errors="coerce"
+)
+
+# Filter delivered night orders since launch
+orders = orders[
+    (orders["status"].str.upper() == "DELIVERED") &
+    (~orders["is_test"].astype(str).str.lower().isin(
+        ["true", "1", "yes"]
+    )) &
+    (orders["created_at"] >= "2026-09-28") &
+    (orders["created_at"].dt.hour < 4)
+].copy()
+
+# Join orders with experiment groups
+data = orders.merge(
+    assignments[["customer_id", "experiment_group"]],
+    on="customer_id",
+    how="inner"
+)
+
+# Count night orders per customer
+customer_orders = data.groupby("customer_id").size()
+
+# Include customers with zero night orders
+users = assignments[
+    ["customer_id", "experiment_group"]
+].drop_duplicates().copy()
+
+users["night_orders"] = (
+    users["customer_id"].map(customer_orders).fillna(0)
+)
+
+# Calculate average orders per assigned customer
+control = users[
+    users["experiment_group"] == "control"
+]["night_orders"]
+
+free = users[
+    users["experiment_group"] == "free_delivery"
+]["night_orders"]
+
+control_mean = control.mean()
+free_mean = free.mean()
+
+# Calculate percentage lift
+lift = (
+    (free_mean / control_mean - 1) * 100
+    if control_mean > 0 else 0
+)
+
+print(f"Control orders per assigned user: {control_mean:.4f}")
+print(f"Free delivery orders per assigned user: {free_mean:.4f}")
+print(f"Night order lift: {lift:.2f}%")
