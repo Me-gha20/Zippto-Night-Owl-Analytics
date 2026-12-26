@@ -1,0 +1,56 @@
+# ZIPTTO – NIGHT OWL ANALYTICS
+## CFO Business Insights & Recommendations
+
+### 1. Executive Summary
+Zippto's midnight-to-4 AM delivery service generates repeat customer activity and additional order frequency. However, the current night operation is unprofitable. Free delivery increases order frequency but reduces contribution per order. The business should prioritise profitability rather than order growth alone.
+
+### 2. Key Business Findings
+- Total delivered orders across all 16 weeks: 316,981.
+- Delivered night orders since launch: 29,343.
+- Night order share: 16.89%.
+- Night contribution margin per order: -₹22.78.
+- Day contribution margin per order: ₹97.17.
+- Night repeat customer rate: 85.72%.
+- Night refund rate: 3.71%, compared with 1.66% during the day.
+
+### 3. City-Level Profitability
+Hyderabad has the weakest night contribution margin at -₹53.96 per order.
+
+Other city results:
+- Bengaluru: -₹2.68 per night order.
+- Mumbai: -₹10.43 per night order.
+- Gurugram: -₹52.41 per night order.
+
+Hyderabad and Gurugram require priority cost optimisation.
+
+### 4. Free Delivery Experiment
+- Control night orders: 13,589.
+- Free delivery night orders: 15,754.
+- Night orders per assigned customer increased by 14.85%.
+- The increase was statistically significant (p < 0.001).
+- Customer conversion improvement was not statistically significant (p = 0.3773).
+- The 95% confidence interval for order lift was approximately 9.99% to 19.72%.
+
+### 5. Financial Impact
+Experiment contribution before shared store costs:
+- Control contribution per order: ₹61.99.
+- Free delivery contribution per order: ₹37.26.
+- Contribution per order decreased by approximately 39.90%.
+
+Overall night contribution margin, including shared store costs, is -₹22.78 per order. These are different measures and should not be directly confused.
+
+### 6. Business Recommendations
+1. Avoid universal free delivery until its profitability improves.
+2. Test targeted promotions for selected customer segments.
+3. Prioritise cost optimisation in Hyderabad and Gurugram.
+4. Investigate the higher night refund rate.
+5. Monitor contribution margin per order alongside order growth.
+6. Continue measuring weekly experiment performance to assess whether the initial order lift is sustainable.
+
+### 7. Final CFO Recommendation
+Night delivery shows promising customer engagement, with an 85.72% repeat customer rate. However, negative contribution margin makes the current operating model financially unsustainable.
+
+Zippto should continue improving night operations selectively, optimise city-level costs and test targeted promotions before expanding the service.
+
+### 8. Tools and Methodology
+Python, Pandas, SciPy, Power BI and Excel were used for data cleaning, exploratory analysis, business metrics, experiment evaluation, statistical testing and dashboard development.

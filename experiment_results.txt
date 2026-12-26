@@ -1,0 +1,28 @@
+ZIPTTO – FREE DELIVERY EXPERIMENT RESULTS
+
+**1. Experiment Groups**
+- Control customers: 20,902
+- Free delivery customers: 21,098
+
+**2. Night Order Performance**
+- Control night orders: 13,589
+- Free delivery night orders: 15,754
+- Increase in night orders: 2,165
+- Night orders per assigned customer increased by 14.85%.
+- Statistical significance: Significant (p < 0.001).
+
+**3. Customer Conversion**
+- Control conversion: 21.18%
+- Free delivery conversion: 21.53%
+- Difference: 0.35 percentage points.
+- Statistical significance: Not significant (p = 0.377279).
+
+**4. Financial Performance**
+- Control contribution per order: ₹61.99
+- Free delivery contribution per order: ₹37.26
+- Control contribution per assigned customer: ₹40.30
+- Free delivery contribution per assigned customer: ₹27.82
+
+**5. Conclusion**
+
+Free delivery increased night orders per assigned customer, but did not significantly increase customer conversion. It also reduced contribution per order and per assigned customer. The current free-delivery strategy needs financial improvement before wider implementation.
